@@ -19,7 +19,7 @@ jobs:
     uses: Holden-Installations/shared-workflows/.github/workflows/monday-deploy.yml@main
     with:
       app_id: '12222399'
-      app_name: 'Holden Design'
+      app_name: 'Design Package Management'
       multi_folder: true
     secrets:
       MONDAY_API_TOKEN: ${{ secrets.MONDAY_API_TOKEN }}
