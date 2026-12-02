@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Holden Design</title>
+    <script src="./js/monitoring.js" data-app="Holden Design"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/monday-sdk-js@0.5.9/dist/main.js"></script>
 
@@ -1140,6 +1141,27 @@
 
     <script>
       const monday = window.mondaySdk();
+      // Error monitoring lives in js/monitoring.js (loaded first in the page head).
+      // If that file ever fails to load, these do-nothing stand-ins keep the app working.
+      const AM = window.AppMonitoring || {
+        attach() {},
+        wrapApiCall(p) { return p; },
+        reportApiFailure(e) { return e; },
+        reportLoadFailure() {},
+        report() {},
+      };
+      AM.attach(monday);
+
+      // Every monday call goes through here, so failures (limits, refused changes,
+      // permissions, network) are reported once, where they happen. This app treats any
+      // "errors" reply as a failure, so this does the same.
+      async function mondayApi(query, options) {
+        const res = await AM.wrapApiCall(monday.api(query, options));
+        if (res && res.errors && res.errors.length) {
+          throw AM.reportApiFailure(new Error(JSON.stringify(res.errors)));
+        }
+        return res;
+      }
 
       const CONFIG = {
         projectsBoard: "5100469221",
@@ -1225,7 +1247,7 @@
           }
         `;
 
-        const response = await monday.api(query, {
+        const response = await mondayApi(query, {
           apiVersion: "2026-07",
           variables: {
             projectsBoard: [CONFIG.projectsBoard],
@@ -1288,7 +1310,7 @@
           }
         `;
 
-        const createResponse = await monday.api(createQuery, {
+        const createResponse = await mondayApi(createQuery, {
           apiVersion: "2026-07",
           variables: {
             parentId: packageId,
@@ -1318,7 +1340,7 @@
         `;
 
         try {
-          const categoryResponse = await monday.api(categoryQuery, {
+          const categoryResponse = await mondayApi(categoryQuery, {
             apiVersion: "2026-07",
             variables: {
               boardId: CONFIG.packagesSubitemBoard,
@@ -2006,7 +2028,7 @@
         setSavingState(selectElement, true);
 
         try {
-          const response = await monday.api(query, {
+          const response = await mondayApi(query, {
             apiVersion: "2026-07",
             variables: {
               boardId: CONFIG.revisionsSubitemBoard,
@@ -2696,7 +2718,7 @@
         setSavingState(selectElement, true);
 
         try {
-          const response = await monday.api(query, {
+          const response = await mondayApi(query, {
             apiVersion: "2026-07",
             variables: {
               boardId: CONFIG.revisionsSubitemBoard,
@@ -3591,6 +3613,7 @@
           startLiveSync();
         } catch (error) {
           console.error("Error:", error);
+          AM.reportLoadFailure(error, "Couldn't load Holden Design");
           renderErrorState();
         }
       }
