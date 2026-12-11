@@ -34,7 +34,7 @@ If those workflows are off, deliverables created here get no revision, and statu
 
 ## monday.com API version
 
-All monday.com calls use API version **2026-07**, the same as the n8n workflows (handover document, Section 9.1).
+All monday.com calls use API version **2026-07**.
 It is set once in `js/design-management-api.js` (`const API_VERSION = "2026-07";`) and passed on every call.
 The monday SDK is loaded from jsDelivr, pinned to `monday-sdk-js@0.5.9`.
 
