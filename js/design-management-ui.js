@@ -173,7 +173,7 @@ async function updateStatusReceived(
 
   try {
     const response = await mondayApi(query, {
-      apiVersion: "2026-07",
+      apiVersion: API_VERSION,
       variables: {
         boardId: CONFIG.revisionsSubitemBoard,
         itemId: revisionSubitemId,
@@ -863,7 +863,7 @@ async function updateInternalStatus(
 
   try {
     const response = await mondayApi(query, {
-      apiVersion: "2026-07",
+      apiVersion: API_VERSION,
       variables: {
         boardId: CONFIG.revisionsSubitemBoard,
         itemId: revisionSubitemId,

@@ -2,6 +2,8 @@
  * monday SDK and monitoring hook-up, CONFIG (board and column IDs), loading app data, creating deliverables.
  */
 const monday = window.mondaySdk();
+// One place for the monday.com API version; matches the n8n workflows (handover doc Section 9.1).
+const API_VERSION = "2026-07";
 // Error monitoring lives in js/monitoring.js (loaded first in the page head).
 // If that file ever fails to load, these do-nothing stand-ins keep the app working.
 const AM = window.AppMonitoring || {
@@ -109,7 +111,7 @@ async function loadAppData() {
         `;
 
   const response = await mondayApi(query, {
-    apiVersion: "2026-07",
+    apiVersion: API_VERSION,
     variables: {
       projectsBoard: [CONFIG.projectsBoard],
       revisionsBoard: [CONFIG.revisionsBoard],
@@ -172,7 +174,7 @@ async function createDeliverable(packageId, name, category) {
         `;
 
   const createResponse = await mondayApi(createQuery, {
-    apiVersion: "2026-07",
+    apiVersion: API_VERSION,
     variables: {
       parentId: packageId,
       name: name,
@@ -202,7 +204,7 @@ async function createDeliverable(packageId, name, category) {
 
   try {
     const categoryResponse = await mondayApi(categoryQuery, {
-      apiVersion: "2026-07",
+      apiVersion: API_VERSION,
       variables: {
         boardId: CONFIG.packagesSubitemBoard,
         itemId: deliverable.id,
